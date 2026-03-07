@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
+#include <vector>
 
 World::World() {};
 
@@ -10,13 +11,13 @@ const Cell *const World::get_cell(const Vector2 &vec) {
   return &cells[vec.get_x()][vec.get_y()];
 };
 
-void World::generate() {
+void World::generate(const Vector2 &player_pos) {
   bool has_relik = false;
   std::srand(std::time(nullptr));
 
   for (int i = 0; i < 5; i++) {
     for (int j = 0; j < 5; j++) {
-      if (i == 0 && j == 0) {
+      if (i == player_pos.get_x() && j == player_pos.get_y()) {
         continue;
       }
 
@@ -41,10 +42,10 @@ void World::generate() {
   if (!has_relik) {
     int x = 0, y = 0;
 
-    while (x != 0 && y != 0) {
+    do {
       x = rand() % 5;
       y = rand() % 5;
-    }
+    } while (x != 0 && y != 0);
 
     this->cells[x][y].type = CELL_TYPE::RELIKT;
   }
@@ -58,28 +59,34 @@ void World::print_world(const Vector2 &player_pos) {
 
     for (int j = 0; j < 5; j++) {
       char out = '0';
-      Cell *cell = &this->cells[i][j];
+      Cell &cell = this->cells[i][j];
 
       if (i == player_pos.get_x() && j == player_pos.get_y()) {
-        out = 'P';
+        std::cout << 'P';
+        continue;
+      }
+
+      if (cell.visited) {
+        std::cout << ' ';
+        continue;
+      }
+
+      if (cell.visited) {
+        out = ' ';
       } else {
-        if (cell->visited) {
+        switch (cell.type) {
+        case CELL_TYPE::LEER:
           out = ' ';
-        } else {
-          switch (cell->type) {
-          case CELL_TYPE::LEER:
-            out = ' ';
-            break;
-          case CELL_TYPE::GEFAHR:
-            out = 'W';
-            break;
-          case CELL_TYPE::BRUNNEN:
-            out = 'H';
-            break;
-          case CELL_TYPE::RELIKT:
-            out = '@';
-            break;
-          }
+          break;
+        case CELL_TYPE::GEFAHR:
+          out = 'W';
+          break;
+        case CELL_TYPE::BRUNNEN:
+          out = 'H';
+          break;
+        case CELL_TYPE::RELIKT:
+          out = '@';
+          break;
         }
       }
 
@@ -92,11 +99,18 @@ void World::print_world(const Vector2 &player_pos) {
   std::cout << "+-----+" << std::endl;
 }
 
-void World::print_stats() {
-  int count[] = {0, 0, 0, 0};
+std::vector<int> World::check_cells() {
+  std::vector<int> count = {0, 0, 0, 0};
+
   for (int i = 0; i < 5; i++) {
     for (int j = 0; j < 5; j++) {
-      switch (this->get_cell(i, j)->type) {
+      const Cell *cell = this->get_cell(i, j);
+
+      if (cell->visited) {
+        continue;
+      }
+
+      switch (cell->type) {
       case CELL_TYPE::LEER:
         count[0] += 1;
         break;
@@ -113,6 +127,11 @@ void World::print_stats() {
     }
   }
 
+  return count;
+}
+
+void World::print_stats() {
+  std::vector<int> count = check_cells();
   std::cout << "Leer: " << count[0] << "\n";
   std::cout << "Brunnen: " << count[1] << "\n";
   std::cout << "Gefahr: " << count[2] << "\n";
@@ -120,5 +139,11 @@ void World::print_stats() {
 }
 
 void World::visit(const Vector2 &vec) {
-  this->cells[vec.get_x()][vec.get_y()].visited = true;
+  Cell &cell = this->cells[vec.get_x()][vec.get_y()];
+
+  if (cell.type != CELL_TYPE::GEFAHR) {
+    cell.visited = true;
+  }
 }
+
+bool World::is_complete() { return this->check_cells()[3] == 0; }

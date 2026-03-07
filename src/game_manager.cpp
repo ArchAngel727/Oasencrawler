@@ -1,7 +1,9 @@
 #include "../headers/game_manager.h"
 #include <cctype>
+#include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
 
 void clear() {
 #ifdef _WIN32
@@ -11,13 +13,25 @@ void clear() {
 #endif
 }
 
+void print_game_over() {
+  std::vector<std::string> game_over = {
+      R"(  __ _  __ _ _ __ ___   ___  _____   _____ _ __)",
+      R"( / _` |/ _` | '_ ` _ \ / _  / _ \ \ / / _ | '__|)",
+      R"(| (_| | (_| | | | | | |  __| (_) \ V |  __| |)",
+      R"( \__, |\__,_|_| |_| |_|\___ \___/ \_/ \___|_|)", R"( |___/)"};
+
+  for (auto &str : game_over) {
+    std::cout << str << "\n";
+  }
+}
+
 GameManager::GameManager() {
   this->running = true;
 
-  this->world = new World();
-  this->world->generate();
-
   this->player = new Player();
+
+  this->world = new World();
+  this->world->generate(this->player->get_position());
 
   this->gameloop();
 }
@@ -31,12 +45,22 @@ void GameManager::gameloop() {
   std::string command;
   while (1) {
     clear();
+
     this->process_command(command);
-    this->world->print_world(this->player->get_position());
 
     if (!this->running) {
       break;
     }
+
+    this->print_help();
+    std::cout << "\n" << "Player:\n" << this->player->get_position();
+    std::cout << "hp: " << this->player->get_hp() << " ";
+    std::cout << "rl: " << this->player->get_rl() << "\n";
+    std::cout << "\nWorld:\n";
+    this->world->print_stats();
+    std::cout << "\n";
+    std::cout << "World map:\n";
+    this->world->print_world(this->player->get_position());
 
     std::cout << "> ";
     std::cin >> command;
@@ -60,18 +84,7 @@ void GameManager::process_command(const std::string &cmd) {
   case 'q':
     this->running = false;
     break;
-  case 'p':
-    std::cout << "Player:\n" << this->player->get_position();
-    std::cout << "hp: " << this->player->get_hp() << " ";
-    std::cout << "rl: " << this->player->get_rl() << "\n";
-    std::cout << "\nWorld:\n";
-    this->world->print_stats();
-    break;
-  case 'r': // TODO: Reset
-    this->world->generate();
-    break;
   default:
-    this->print_help();
     break;
   }
 }
@@ -92,10 +105,15 @@ void GameManager::move_player(Vector2 vec) {
     this->player->update_health(1);
     break;
   case CELL_TYPE::GEFAHR:
-    this->player->update_health(-1);
+    if (17 > rand() % 100) {
+      this->player->update_health(-1);
+    }
     break;
   case CELL_TYPE::RELIKT:
     this->player->pickup();
+    if (this->world->is_complete()) {
+      this->world->generate(this->player->get_position());
+    }
     break;
   default:
     break;
@@ -103,6 +121,7 @@ void GameManager::move_player(Vector2 vec) {
 
   if (this->player->get_hp() <= 0) {
     this->running = false;
+    print_game_over();
   }
 }
 

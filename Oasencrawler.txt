@@ -17,7 +17,9 @@ dann fortgesetzt wird.
 • Testen Sie Ihren Code ausgiebig und berücksichtigen Sie
 Randbedingungen.
 
-Stufe 1
+###############
+### Stufe 1 ###
+###############
 
 Folgende Elemente sollen als Klassen implementiert werden:
 
@@ -58,7 +60,9 @@ Charakter durch Benutzereingaben zu steuern. Nach jeder Bewegung soll
 das Feld, auf das sich der Charakter bewegt hat, abgehandelt werden,
 solange bis eine der Abbruchbedingungen für das Spiel erreicht wurde.
 
-Stufe 2
+###############
+### Stufe 2 ###
+###############
 
 Erweitern Sie das Spiel um einen oder mehrere Gegner, die den Charakter
 jagen und das Spiel erschweren. Das Spiel soll nun nicht mehr aufhören,
@@ -68,7 +72,9 @@ neuen Feldern befüllt und das Spiel fortgesetzt werden.
 Immer wenn der Charakter alle Relikte gefunden hat, soll der
 Schwierigkeitsgrad ansteigen.
 
-Stufe 3
+###############
+### Stufe 3 ###
+###############
 
 Der Charakter soll zusätzlich drei verschiedene Attribute besitzen. Die
 Gefahrenfelder sollen einem dieser Attribute entsprechen. Betritt der

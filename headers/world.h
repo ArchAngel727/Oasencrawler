@@ -1,6 +1,7 @@
 #pragma once
 
 #include "vector_2.h"
+#include <vector>
 enum CELL_TYPE { LEER, GEFAHR, BRUNNEN, RELIKT };
 
 struct Cell {
@@ -11,6 +12,7 @@ struct Cell {
 class World {
 private:
   Cell cells[5][5];
+  std::vector<int> check_cells();
 
 public:
   World();
@@ -18,8 +20,9 @@ public:
   const Cell *const get_cell(int x, int y);
   const Cell *const get_cell(const Vector2 &);
 
-  void generate();
+  void generate(const Vector2 &);
   void print_world(const Vector2 &);
   void print_stats();
   void visit(const Vector2 &);
+  bool is_complete();
 };
