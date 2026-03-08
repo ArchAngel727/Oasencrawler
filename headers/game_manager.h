@@ -1,14 +1,19 @@
 #pragma once
 
+#include "enemy.h"
 #include "player.h"
 #include "vector_2.h"
 #include "world.h"
 #include <string>
+#include <vector>
 class GameManager {
 private:
   bool running;
-  World *world;
+  int iteration;
+
   Player *player;
+  std::vector<Enemy> *enemies;
+  World *world;
 
 public:
   GameManager();
@@ -18,4 +23,5 @@ public:
   void process_command(const std::string &);
   void move_player(Vector2);
   void print_help();
+  void spawn_enemies();
 };

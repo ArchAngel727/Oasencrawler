@@ -27,8 +27,12 @@ void print_game_over() {
 
 GameManager::GameManager() {
   this->running = true;
+  this->iteration = 1;
 
   this->player = new Player();
+
+  this->enemies = nullptr;
+  this->spawn_enemies();
 
   this->world = new World();
   this->world->generate(this->player->get_position());
@@ -37,12 +41,13 @@ GameManager::GameManager() {
 }
 
 GameManager::~GameManager() {
-  delete this->world;
   delete this->player;
+  delete this->enemies;
+  delete this->world;
 }
 
 void GameManager::gameloop() {
-  std::string command;
+  std::string command = "";
   while (1) {
     clear();
 
@@ -52,15 +57,35 @@ void GameManager::gameloop() {
       break;
     }
 
+    for (auto &enemy : *this->enemies) {
+      if (command.empty()) {
+        break;
+      }
+
+      enemy.move(this->player->get_position());
+
+      if (this->player->get_position() == enemy.get_position()) {
+        clear();
+        print_game_over();
+        break;
+      }
+    }
+
     this->print_help();
+
     std::cout << "\n" << "Player:\n" << this->player->get_position();
     std::cout << "hp: " << this->player->get_hp() << " ";
     std::cout << "rl: " << this->player->get_rl() << "\n";
+
     std::cout << "\nWorld:\n";
     this->world->print_stats();
     std::cout << "\n";
+
+    std::cout << "\nEnemy count: " << this->enemies->size();
+    std::cout << "\n";
+
     std::cout << "World map:\n";
-    this->world->print_world(this->player->get_position());
+    this->world->print_world(this->player->get_position(), this->enemies);
 
     std::cout << "> ";
     std::cin >> command;
@@ -83,6 +108,10 @@ void GameManager::process_command(const std::string &cmd) {
     break;
   case 'q':
     this->running = false;
+    break;
+  case 'p':
+    std::cout << "\nEnemy 1: " << this->enemies->at(0).get_position();
+    std::cout << "\n";
     break;
   default:
     break;
@@ -112,6 +141,12 @@ void GameManager::move_player(Vector2 vec) {
   case CELL_TYPE::RELIKT:
     this->player->pickup();
     if (this->world->is_complete()) {
+      this->iteration += 1;
+
+      delete this->enemies;
+      this->enemies = nullptr;
+      this->spawn_enemies();
+
       this->world->generate(this->player->get_position());
     }
     break;
@@ -131,4 +166,24 @@ void GameManager::print_help() {
                     "quit: 'q'";
 
   std::cout << msg << std::endl;
+}
+
+void GameManager::spawn_enemies() {
+  const Vector2 &player_pos = this->player->get_position();
+
+  if (this->enemies == nullptr) {
+    this->enemies = new std::vector<Enemy>;
+  }
+
+  for (int i = 0; i < this->iteration; i++) {
+    int x = 0, y = 0;
+
+    do {
+      x = rand() % 5;
+      y = rand() % 5;
+    } while ((x != 0 && y != 0) &&
+             (x != player_pos.get_x() && y != player_pos.get_y()));
+
+    this->enemies->push_back(Enemy(Vector2(x, y)));
+  }
 }

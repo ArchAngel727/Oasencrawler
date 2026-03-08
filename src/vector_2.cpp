@@ -28,10 +28,27 @@ Vector2 &Vector2::operator+=(const Vector2 &vec) {
   return *this;
 }
 
+Vector2 &Vector2::operator-(const Vector2 &vec) {
+  this->x -= vec.get_x();
+  this->y -= vec.get_y();
+
+  return *this;
+}
+
+bool const Vector2::operator==(const Vector2 &vec) const {
+  return (this->x == vec.get_x() && this->y == vec.get_y());
+}
+
 Vector2 Vector2::reverse() { return Vector2(this->get_y(), this->get_x()); }
 
+void Vector2::normalise() {
+  this->x = (this->x > 0) ? 1 : -1;
+  this->y = (this->y > 0) ? 1 : -1;
+}
+
 std::ostream &operator<<(std::ostream &stream, const Vector2 &vec) {
-  stream << "x: " << vec.get_x() << " y: " << vec.get_y() << std::endl;
+  // stream << "x: " << vec.get_x() << " y: " << vec.get_y() << std::endl;
+  stream << "<" << vec.get_x() << "," << vec.get_y() << ">";
 
   return stream;
 };

@@ -1,6 +1,6 @@
 #include "../headers/world.h"
+#include "../headers/enemy.h"
 #include <cstdlib>
-#include <ctime>
 #include <iostream>
 #include <vector>
 
@@ -13,7 +13,6 @@ const Cell *const World::get_cell(const Vector2 &vec) {
 
 void World::generate(const Vector2 &player_pos) {
   bool has_relik = false;
-  std::srand(std::time(nullptr));
 
   for (int i = 0; i < 5; i++) {
     for (int j = 0; j < 5; j++) {
@@ -51,20 +50,35 @@ void World::generate(const Vector2 &player_pos) {
   }
 }
 
-void World::print_world(const Vector2 &player_pos) {
+void World::print_world(const Vector2 &player_pos,
+                        const std::vector<Enemy> *enemies) {
   std::cout << "+-----+" << std::endl;
 
   for (int i = 0; i < 5; i++) {
     std::cout << "|";
 
     for (int j = 0; j < 5; j++) {
-      char out = '0';
-      Cell &cell = this->cells[i][j];
-
       if (i == player_pos.get_x() && j == player_pos.get_y()) {
         std::cout << 'P';
         continue;
       }
+
+      bool skip = false;
+      for (auto &enemy : *enemies) {
+        const Vector2 enemy_pos = enemy.get_position();
+
+        if ((i == enemy_pos.get_x()) && (j == enemy_pos.get_y())) {
+          std::cout << 'E';
+          skip = true;
+        }
+      }
+
+      if (skip) {
+        continue;
+      }
+
+      char out = '0';
+      Cell &cell = this->cells[i][j];
 
       if (cell.visited) {
         std::cout << ' ';
