@@ -155,7 +155,12 @@ void World::print_stats() {
 void World::visit(const Vector2 &vec) {
   Cell &cell = this->cells[vec.get_x()][vec.get_y()];
 
-  if (cell.type != CELL_TYPE::GEFAHR) {
+  switch (cell.type) {
+  case CELL_TYPE::LEER:
+    break;
+  case CELL_TYPE::GEFAHR:
+    break;
+  default:
     cell.visited = true;
   }
 }

@@ -24,4 +24,6 @@ public:
   void move_player(Vector2);
   void print_help();
   void spawn_enemies();
+  void move_enemies();
+  void print_enemies();
 };

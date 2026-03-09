@@ -48,32 +48,12 @@ GameManager::~GameManager() {
 
 void GameManager::gameloop() {
   std::string command = "";
-  while (1) {
+  while (this->running) {
     clear();
-
-    this->process_command(command);
-
-    if (!this->running) {
-      break;
-    }
-
-    for (auto &enemy : *this->enemies) {
-      if (command.empty()) {
-        break;
-      }
-
-      enemy.move(this->player->get_position());
-
-      if (this->player->get_position() == enemy.get_position()) {
-        clear();
-        print_game_over();
-        break;
-      }
-    }
 
     this->print_help();
 
-    std::cout << "\n" << "Player:\n" << this->player->get_position();
+    std::cout << "\nPlayer:\n" << this->player->get_position() << " ";
     std::cout << "hp: " << this->player->get_hp() << " ";
     std::cout << "rl: " << this->player->get_rl() << "\n";
 
@@ -81,7 +61,8 @@ void GameManager::gameloop() {
     this->world->print_stats();
     std::cout << "\n";
 
-    std::cout << "\nEnemy count: " << this->enemies->size();
+    std::cout << "\nEnemy stats:\n";
+    this->print_enemies();
     std::cout << "\n";
 
     std::cout << "World map:\n";
@@ -89,6 +70,27 @@ void GameManager::gameloop() {
 
     std::cout << "> ";
     std::cin >> command;
+
+    this->process_command(command);
+  }
+}
+
+void GameManager::print_enemies() {
+  for (auto &enemy : *this->enemies) {
+    std::cout << enemy.get_position() << "\n";
+  }
+}
+
+void GameManager::move_enemies() {
+  for (auto &enemy : *this->enemies) {
+    enemy.move(this->player->get_position());
+
+    if (this->player->get_position() == enemy.get_position()) {
+      this->running = false;
+      clear();
+      print_game_over();
+      break;
+    }
   }
 }
 
@@ -96,15 +98,19 @@ void GameManager::process_command(const std::string &cmd) {
   switch (std::tolower(cmd[0])) {
   case 'w':
     this->move_player(Vector2(0, 1));
+    this->move_enemies();
     break;
   case 'a':
     this->move_player(Vector2(-1, 0));
+    this->move_enemies();
     break;
   case 's':
     this->move_player(Vector2(0, -1));
+    this->move_enemies();
     break;
   case 'd':
     this->move_player(Vector2(1, 0));
+    this->move_enemies();
     break;
   case 'q':
     this->running = false;

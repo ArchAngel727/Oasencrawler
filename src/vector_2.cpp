@@ -28,7 +28,21 @@ Vector2 &Vector2::operator+=(const Vector2 &vec) {
   return *this;
 }
 
-Vector2 &Vector2::operator-(const Vector2 &vec) {
+Vector2 &Vector2::operator-=(const Vector2 &vec) {
+  this->x -= vec.get_x();
+  this->y -= vec.get_y();
+
+  return *this;
+}
+
+Vector2 Vector2::operator+(const Vector2 &vec) {
+  this->x += vec.get_x();
+  this->y += vec.get_y();
+
+  return *this;
+}
+
+Vector2 Vector2::operator-(const Vector2 &vec) {
   this->x -= vec.get_x();
   this->y -= vec.get_y();
 
