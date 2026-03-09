@@ -26,4 +26,5 @@ public:
   void spawn_enemies();
   void move_enemies();
   void print_enemies();
+  void check_game_state();
 };

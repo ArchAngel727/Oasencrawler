@@ -7,7 +7,7 @@
 
 Enemy::Enemy(Vector2 vec) { this->position = vec; }
 
-void Enemy::move(const Vector2 &player_pos) {
+void Enemy::move(const Vector2 &player_pos, const std::vector<Enemy> &enemies) {
   std::vector<Vector2> vec = {
       Vector2(this->get_position()) + Vector2(1, 0),
       Vector2(this->get_position()) + Vector2(0, 1),
@@ -41,6 +41,16 @@ void Enemy::move(const Vector2 &player_pos) {
     next_move = &vec[std::distance(
         std::begin(distances),
         std::min_element(std::begin(distances), std::end(distances)))];
+  }
+
+  for (auto &enemy : enemies) {
+    if (this == &enemy) {
+      continue;
+    }
+
+    if (enemy.get_position() == *next_move) {
+      return;
+    }
   }
 
   this->position = *next_move;

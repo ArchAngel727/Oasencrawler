@@ -72,6 +72,8 @@ void GameManager::gameloop() {
     std::cin >> command;
 
     this->process_command(command);
+
+    this->check_game_state();
   }
 }
 
@@ -83,8 +85,12 @@ void GameManager::print_enemies() {
 
 void GameManager::move_enemies() {
   for (auto &enemy : *this->enemies) {
-    enemy.move(this->player->get_position());
+    enemy.move(this->player->get_position(), *this->enemies);
+  }
+}
 
+void GameManager::check_game_state() {
+  for (auto &enemy : *this->enemies) {
     if (this->player->get_position() == enemy.get_position()) {
       this->running = false;
       clear();
@@ -97,20 +103,20 @@ void GameManager::move_enemies() {
 void GameManager::process_command(const std::string &cmd) {
   switch (std::tolower(cmd[0])) {
   case 'w':
-    this->move_player(Vector2(0, 1));
     this->move_enemies();
+    this->move_player(Vector2(0, 1));
     break;
   case 'a':
-    this->move_player(Vector2(-1, 0));
     this->move_enemies();
+    this->move_player(Vector2(-1, 0));
     break;
   case 's':
-    this->move_player(Vector2(0, -1));
     this->move_enemies();
+    this->move_player(Vector2(0, -1));
     break;
   case 'd':
-    this->move_player(Vector2(1, 0));
     this->move_enemies();
+    this->move_player(Vector2(1, 0));
     break;
   case 'q':
     this->running = false;
