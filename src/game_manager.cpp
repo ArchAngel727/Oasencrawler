@@ -20,7 +20,7 @@ void print_game_over() {
       R"(| (_| | (_| | | | | | |  __| (_) \ V |  __| |)",
       R"( \__, |\__,_|_| |_| |_|\___ \___/ \_/ \___|_|)", R"( |___/)"};
 
-  for (auto &str : game_over) {
+  for (auto const &str : game_over) {
     std::cout << str << "\n";
   }
 }
@@ -78,7 +78,7 @@ void GameManager::gameloop() {
 }
 
 void GameManager::print_enemies() {
-  for (auto &enemy : *this->enemies) {
+  for (auto const &enemy : *this->enemies) {
     std::cout << enemy.get_position() << "\n";
   }
 }
@@ -90,7 +90,7 @@ void GameManager::move_enemies() {
 }
 
 void GameManager::check_game_state() {
-  for (auto &enemy : *this->enemies) {
+  for (auto const &enemy : *this->enemies) {
     if (this->player->get_position() == enemy.get_position()) {
       this->running = false;
       clear();
@@ -195,6 +195,26 @@ void GameManager::spawn_enemies() {
       y = rand() % 5;
     } while ((x != 0 && y != 0) &&
              (x != player_pos.get_x() && y != player_pos.get_y()));
+
+    while (1) {
+      x = rand() % 5;
+      y = rand() % 5;
+
+      if (x != 0 && y != 0) {
+        break;
+      } else if (x != player_pos.get_x() && y != player_pos.get_y()) {
+        break;
+      }
+
+      for (auto const &enemy : *this->enemies) {
+        Vector2 enemy_pos = enemy.get_position();
+        if (x == enemy_pos.get_x() && y == enemy_pos.get_y()) {
+          continue;
+        }
+      }
+
+      break;
+    }
 
     this->enemies->push_back(Enemy(Vector2(x, y)));
   }

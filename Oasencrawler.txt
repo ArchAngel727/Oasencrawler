@@ -86,7 +86,9 @@ finden können. Diese Gegenstände entsprechen ebenfalls einem der drei
 Attribute und haben einen Effekt, der ausgelöst wird, wenn der Charakter
 auf ein Gefahrenfeld des entsprechenden Attributs geht.
 
-Anforderungen
+#####################
+### Anforderungen ###
+#####################
 
 • Fehlerüberprüfung der Inputs • Erstellung eines UML-Diagramms der
 Klassenstruktur
@@ -104,7 +106,9 @@ Stufe 3 – Implementierung von 3 Attributwerten – Überprüfung der
 Attribute bei Gefahrenfeldern – Implementierung von mindestens 3
 Gegenständen (1 je Attribut)
 
-Bewertung
+#################
+### Bewertung ###
+#################
 
 Fehlerprüfung: 10% Klassendiagramm: 10% Stufe 1: 30% Stufe 2: 30% Stufe
 3: 20%

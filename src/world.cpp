@@ -64,7 +64,7 @@ void World::print_world(const Vector2 &player_pos,
       }
 
       bool skip = false;
-      for (auto &enemy : *enemies) {
+      for (auto const &enemy : *enemies) {
         const Vector2 enemy_pos = enemy.get_position();
 
         if ((i == enemy_pos.get_x()) && (j == enemy_pos.get_y())) {

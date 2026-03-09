@@ -31,7 +31,7 @@ void Enemy::move(const Vector2 &player_pos, const std::vector<Enemy> &enemies) {
     distances[i] = std::sqrt(x + y);
   }
 
-  for (auto &vector : vec) {
+  for (auto const &vector : vec) {
     if (player_pos == vector) {
       next_move = &player_pos;
     }
@@ -43,7 +43,7 @@ void Enemy::move(const Vector2 &player_pos, const std::vector<Enemy> &enemies) {
         std::min_element(std::begin(distances), std::end(distances)))];
   }
 
-  for (auto &enemy : enemies) {
+  for (auto const &enemy : enemies) {
     if (this == &enemy) {
       continue;
     }
